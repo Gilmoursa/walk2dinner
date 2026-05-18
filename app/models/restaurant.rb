@@ -19,22 +19,29 @@
 #
 
 class Restaurant < ActiveRecord::Base
-    belongs_to :trip
-    def self.retrieve_from_api(zip_code)
-        restaurant = Yelp.client.search(zip_code, {term: 'food'}).businesses.sample(1)
-        name = restaurant.first.name
-        #address
-        address = restaurant.first.location.address.first
-        city = restaurant.first.location.city
-        state = restaurant.first.location.state_code
-        zip = restaurant.first.location.postal_code
-        phone = restaurant.first.phone.insert(3,'-').insert(7,'-')
-        #more restaurant info
-        cuisine = restaurant.first.categories.flatten.first
-        url = restaurant.first.url
-        rating = restaurant.first.rating
-        image_url = restaurant.first.image_url
-        snippet = restaurant.first.snippet_text
-        Restaurant.create(name: name, address: address, city: city, state: state, zip: zip, phone: phone, cuisine: cuisine, url: url, rating: rating, image_url: image_url, snippet: snippet)
-      end
+  belongs_to :trip
+
+  def self.retrieve_from_api(zip_code)
+    result = Yelp.client.search(zip_code, { term: 'food' }).businesses.sample(1).first
+
+    phone = result.phone.dup
+    phone.insert(3, '-').insert(7, '-')
+
+    Restaurant.create(
+      name:      result.name,
+      address:   result.location.address.first,
+      city:      result.location.city,
+      state:     result.location.state_code,
+      zip:       result.location.postal_code,
+      phone:     phone,
+      cuisine:   result.categories.flatten.first,
+      url:       result.url,
+      rating:    result.rating,
+      image_url: result.image_url,
+      snippet:   result.snippet_text
+    )
+  rescue StandardError => e
+    Rails.logger.error("Restaurant API error for zip #{zip_code}: #{e.message}")
+    nil
+  end
 end

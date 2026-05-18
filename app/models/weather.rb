@@ -16,31 +16,30 @@
 #
 
 class Weather < ActiveRecord::Base
-    require 'open_weather'
-    require 'pry'
-    belongs_to :trip
+  belongs_to :trip
 
-    def self.retrieve_from_api(zip_code)
-        options = { APPID: ENV['APPID'] }
-        weather = OpenWeather::Current.zip("#{zip_code},US",options)
-        #Temperature
-        min_kelvin = weather['main']['temp_min']
-        temp_min = (min_kelvin*(9/5.0) - 459.67).round 
+  def self.retrieve_from_api(zip_code)
+    options = { APPID: ENV['APPID'] }
+    weather = OpenWeather::Current.zip("#{zip_code},US", options)
 
-        max_kelvin = weather['main']['temp_max']
-        temp_max = (max_kelvin*(9/5.0) - 459.67).round 
-        #Description
-        description = weather['weather'][0]['description']
-        #icon
-        icon = weather['weather'][0]['icon']
-        #rain_chance
-        rain_chance = weather['clouds']['all']
-        #sunset
-        sunset = weather['sys']['sunset']
-        #wind_speed
-        wind_speed = weather['wind']['speed'].round
-        #humidity
-        humidity = weather['main']['humidity']
-        Weather.create(temp_min: temp_min, temp_max: temp_max, description: description, icon: icon, rain_chance: rain_chance, sunset: sunset, wind_speed: wind_speed, humidity: humidity)
-    end
+    min_kelvin = weather['main']['temp_min']
+    temp_min   = (min_kelvin * (9 / 5.0) - 459.67).round
+
+    max_kelvin = weather['main']['temp_max']
+    temp_max   = (max_kelvin * (9 / 5.0) - 459.67).round
+
+    Weather.create(
+      temp_min:    temp_min,
+      temp_max:    temp_max,
+      description: weather['weather'][0]['description'],
+      icon:        weather['weather'][0]['icon'],
+      rain_chance: weather['clouds']['all'],
+      sunset:      weather['sys']['sunset'],
+      wind_speed:  weather['wind']['speed'].round,
+      humidity:    weather['main']['humidity']
+    )
+  rescue StandardError => e
+    Rails.logger.error("Weather API error for zip #{zip_code}: #{e.message}")
+    nil
+  end
 end

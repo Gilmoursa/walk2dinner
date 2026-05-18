@@ -21,6 +21,6 @@ class User < ActiveRecord::Base
     has_many :weathers, through: :trips
     
     validates_presence_of :name, :email, :address, :zip, :phone, :city, :state
-    validates :email, format: {:with => /@/}
+    validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }
     has_secure_password
 end

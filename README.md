@@ -4,10 +4,25 @@ A Ruby on Rails web application that generates a personalised dinner recommendat
 
 ## Features
 
-- Restaurant recommendations via the Yelp API
-- Live weather data (temperature, humidity, wind speed, chance of rain, sunset time) via OpenWeatherMap
-- Walking directions to the selected restaurant
-- User accounts with secure password storage (`bcrypt`)
+### User accounts
+- Registration and login/logout with secure password storage (`bcrypt`)
+- Editable profile: name, email, password, phone, address, city, state, and zip code
+
+### Trip generation
+- One-click dinner trip planner from your profile page
+- Trips are scoped to your account; other users cannot view your trips
+
+### Restaurant recommendations (Yelp API)
+- Nearest matching restaurant returned for your zip code
+- Displays name, address, phone number, cuisine type, star rating (out of 5), review snippet, and a link to the Yelp listing
+
+### Live weather (OpenWeatherMap API)
+- Temperature range (min / max °F) for the evening
+- Conditions description, chance of rain, wind speed, humidity, and sunset time
+
+### Walking directions (Google Maps)
+- Embedded Google Maps iframe with walking directions from your saved address to the recommended restaurant
+- Also shown on your profile page for a quick neighbourhood overview
 
 ## Requirements
 
